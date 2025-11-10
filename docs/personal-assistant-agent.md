@@ -121,3 +121,24 @@
 - Stand up proof-of-concept with manual labeling to validate classification accuracy.
 - Define evaluation metrics and data labeling strategy for personalization.
 - Draft security & compliance plan; begin vendor assessments for TTS/STT.
+
+## 13. Gmail-Focused MVP Plan
+- **Scope**: Single user (personal Gmail mailbox) with emphasis on priority detection and summarization.
+- **Authentication**: Google OAuth 2.0 with offline access; leverage Google Identity for SSO and token refresh; store tokens encrypted (KMS).
+- **Connector Implementation**:
+  - Use Gmail REST API (`users.messages.list`, `users.messages.get`) with `watch` API for push notifications via Pub/Sub.
+  - Normalize messages into unified schema; resolve threads via `threadId`; extract headers (`From`, `To`, `Subject`, `X-Label`).
+  - Implement label management (`users.labels.create`, `users.labels.modify`) for priority folders and spam tagging.
+- **Priority Summaries (Primary Use Case)**:
+  - Define “recent” window (e.g., last 24 hours or since last digest).
+  - Apply classifier to rank by urgency; include signals: sender importance, keywords, calendar proximity, historical response time.
+  - Generate concise summary per high-priority message with recommended action; deliver via web dashboard + email digest.
+- **Secondary Triage (Foldering & Spam)**:
+  - Offer recommendation list for folder moves or spam marking; capture user confirmation to refine learning.
+  - Track precision/recall of spam detection; fallback to Gmail Safe Browsing metadata when low confidence.
+- **Feedback Loop**:
+  - Capture actions (accept/override recommendation, manual move) to update user preference model.
+  - Maintain audit log so user can revert automated moves once autonomy is enabled.
+- **Metrics & Evaluation**:
+  - Core KPIs: precision@K for urgent emails, digest engagement rate, user corrections per action.
+  - Shadow mode before automation: system recommends but does not act; compare with user outcome to calibrate thresholds.
